@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Finance Manager</title>
+  <link rel="stylesheet" href="cssstyle.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">             
+      <div class="logo">💰 FinMgr</div>
+      <nav>
+        <ul class="nav-list">
+          <li class="nav-item active" data-view="dashboard">📊 Tableau de bord</li>
+          <li class="nav-item" data-view="budget">💳 Budget mensuel</li>
+          <li class="nav-item" data-view="upcoming">📅 Charges à venir</li>
+          <li class="nav-item" data-view="goals">🎯 Objectifs d'épargne</li>
+          <li class="nav-item" data-view="history">📜 Historique</li>
+          <li class="nav-item" data-view="settings">⚙️ Paramètres</li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">v1.0.0 • MGA</div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view active">
+        <div class="view-header">
+          <h1>Tableau de bord</h1>
+          <div class="month-selector">
+            <button class="btn-icon" id="prev-month">◂</button>
+            <span id="current-month-display">Mai 2026</span>
+            <button class="btn-icon" id="next-month">▸</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="card kpi">
+            <span class="kpi-label">Solde du mois</span>
+            <div class="kpi-value" id="dash-balance">0 Ar</div>
+          </div>
+          <div class="card kpi">
+            <span class="kpi-label">Revenus</span>
+            <div class="kpi-value positive" id="dash-income">0 Ar</div>
+          </div>
+          <div class="card kpi">
+            <span class="kpi-label">Dépenses</span>
+            <div class="kpi-value negative" id="dash-expense">0 Ar</div>
+          </div>
+          <div class="card kpi">
+            <span class="kpi-label">Épargne active</span>
+            <div class="kpi-value accent" id="dash-savings">0 Ar</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Répartition des dépenses</h3>
+            <div class="chart-container">
+              <canvas id="dashboard-chart" width="300" height="300"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Objectifs en cours</h3>
+            <div id="dash-goals-list" class="goals-preview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Budget -->
+      <section id="view-budget" class="view">
+        <div class="view-header">
+          <h1>Budget mensuel</h1>
+          <div class="month-selector">
+            <button class="btn-icon" id="budget-prev-month">◂</button>
+            <span id="budget-month-display">Mai 2026</span>
+            <button class="btn-icon" id="budget-next-month">▸</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Ajouter une transaction</h3>
+          <form id="transaction-form" class="form-grid">
+            <select id="tx-type" required>
+              <option value="income">💰 Revenu</option>
+              <option value="expense">💸 Dépense</option>
+            </select>
+            <input type="text" id="tx-label" placeholder="Libellé (ex: Salaire, Loyer)" required>
+            <input type="number" id="tx-amount" placeholder="Montant (Ar)" min="1" required>
+            <select id="tx-category" required></select>
+            <select id="tx-subcategory" required></select>
+            <input type="date" id="tx-date" required>
+            <button type="submit" class="btn btn-primary">Ajouter</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Transactions du mois</h3>
+          <div id="budget-list" class="transaction-list"></div>
+        </div>
+      </section>
+
+      <!-- Upcoming -->
+      <section id="view-upcoming" class="view">
+        <div class="view-header"><h1>Charges à venir</h1></div>
+        <div class="card">
+          <h3>Planifier une charge</h3>
+          <form id="upcoming-form" class="form-grid">
+            <input type="text" id="up-label" placeholder="Nom (ex: Loyer, Netflix)" required>
+            <input type="number" id="up-amount" placeholder="Montant (Ar)" min="1" required>
+            <select id="up-category" required></select>
+            <select id="up-frequency">
+              <option value="monthly">Mensuel</option>
+              <option value="annual">Annuel</option>
+            </select>
+            <input type="date" id="up-date" required>
+            <label class="checkbox"><input type="checkbox" id="up-autodebit"> Prélèvement auto</label>
+            <button type="submit" class="btn btn-primary">Planifier</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Timeline</h3>
+          <div id="upcoming-timeline" class="timeline"></div>
+        </div>
+      </section>
+
+      <!-- Goals -->
+      <section id="view-goals" class="view">
+        <div class="view-header"><h1>Objectifs d'épargne</h1></div>
+        <div class="card">
+          <h3>Nouvel objectif</h3>
+          <form id="goal-form" class="form-grid">
+            <input type="text" id="goal-name" placeholder="Nom (ex: Voyage, Urgence)" required>
+            <input type="number" id="goal-target" placeholder="Montant cible (Ar)" min="1" required>
+            <input type="date" id="goal-deadline">
+            <button type="submit" class="btn btn-primary">Créer</button>
+          </form>
+        </div>
+        <div id="goals-grid" class="grid-2 goals-container"></div>
+      </section>
+
+      <!-- History -->
+      <section id="view-history" class="view">
+        <div class="view-header">
+          <h1>Historique des transactions</h1>
+          <button class="btn btn-outline" id="export-csv">📥 Export CSV</button>
+        </div>
+        <div class="card">
+          <div class="filters-bar">
+            <select id="filter-period">
+              <option value="all">Tout</option>
+              <option value="1m">1 mois</option>
+              <option value="3m">3 mois</option>
+              <option value="1y">1 an</option>
+              <option value="custom">Personnalisé</option>
+            </select>
+            <input type="date" id="filter-start" class="hidden">
+            <input type="date" id="filter-end" class="hidden">
+            <select id="filter-category"><option value="all">Toutes catégories</option></select>
+            <select id="filter-type">
+              <option value="all">Tous types</option>
+              <option value="income">Revenus</option>
+              <option value="expense">Dépenses</option>
+            </select>
+            <button class="btn btn-sm" id="clear-filters">✕ Reset</button>
+          </div>
+          <div id="active-filters" class="chips-container"></div>
+        </div>
+        <div class="card">
+          <div class="history-summary" id="history-summary">
+            <span>Revenus: <b id="hist-income">0</b></span>
+            <span>Dépenses: <b id="hist-expense">0</b></span>
+            <span>Net: <b id="hist-net">0</b></span>
+            <span>Moy/mois: <b id="hist-avg">0</b></span>
+          </div>
+          <div id="history-list" class="transaction-list"></div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="view-settings" class="view">
+        <div class="view-header"><h1>Paramètres</h1></div>
+        <div class="card">
+          <h3>Gestion des catégories</h3>
+          <div id="categories-list" class="categories-manager"></div>
+          <form id="add-category-form" class="form-inline mt-2">
+            <input type="text" id="new-cat-name" placeholder="Nouvelle catégorie" required>
+            <input type="color" id="new-cat-color" value="#3b82f6">
+            <button type="submit" class="btn btn-sm">Ajouter</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Données</h3>
+          <div class="btn-group">
+            <button class="btn btn-outline" id="reset-data">🗑️ Réinitialiser toutes les données</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>
